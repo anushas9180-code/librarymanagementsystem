@@ -1,0 +1,6 @@
+<form method="post" action="{{ action_url }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="row g-3">
+  <div class="col-12"><label class="form-label">Full name <span class="required">*</span></label><input class="form-control" name="full_name" value="{{ student.full_name if student else '' }}" maxlength="160" required></div>
+  <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" type="email" name="email" value="{{ student.email if student else '' }}" maxlength="254"></div>
+  <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" type="tel" name="phone" value="{{ student.phone if student else '' }}" maxlength="40"></div>
+  <div class="col-12"><label class="form-label">Address</label><textarea class="form-control" name="address" rows="2" maxlength="500">{{ student.address if student else '' }}</textarea></div>
+</div><div class="form-actions"><a class="btn btn-light" href="{{ url_for('students') }}">Cancel</a><button class="btn btn-primary" type="submit"><i class="bi bi-check2 me-1"></i>{{ "Save changes" if student else "Add student" }}</button></div></form>

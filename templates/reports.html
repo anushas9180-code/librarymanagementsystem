@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">INSIGHTS</span><h1>Library reports</h1><p>Get a clear picture of your collection and circulation.</p></div></div>
+<div class="report-tabs">{% for key, label, icon in [('issued','Issued books','bi-box-arrow-up-right'),('returned','Returned books','bi-arrow-return-left'),('overdue','Overdue books','bi-clock-history'),('available','Available books','bi-bookshelf')] %}<a class="report-tab {% if report_type == key %}active{% endif %}" href="{{ url_for('reports', type=key) }}"><i class="bi {{ icon }}"></i>{{ label }}</a>{% endfor %}</div>
+<div class="panel-card"><div class="panel-heading"><div><h2>{{ report_type|title }} books</h2><p>{{ records|length }} record{% if records|length != 1 %}s{% endif %}{% if report_type == 'returned' or report_type == 'overdue' %} · Daily fine rate {{ "%.2f"|format(fine_per_day) }}{% endif %}</p></div><button class="btn btn-light btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print report</button></div>
+<div class="table-responsive"><table class="table align-middle data-table"><thead><tr>{% if report_type == 'available' %}<th>BOOK</th><th>AUTHOR</th><th>CATEGORY</th><th>TOTAL</th><th>AVAILABLE</th>
+{% elif report_type == 'returned' %}<th>BOOK & STUDENT</th><th>ISSUED</th><th>DUE</th><th>RETURNED</th><th>OVERDUE</th><th>FINE</th>
+{% elif report_type == 'overdue' %}<th>BOOK & STUDENT</th><th>ISSUED</th><th>DUE DATE</th><th>DAYS OVERDUE</th><th>EST. FINE</th>
+{% else %}<th>BOOK & STUDENT</th><th>ISSUED</th><th>DUE DATE</th><th>STATUS</th>{% endif %}</tr></thead><tbody>
+{% for item in records %}<tr>
+{% if report_type == 'available' %}<td><strong>{{ item.title }}</strong><small class="table-sub">Book #{{ item.book_id }}</small></td><td>{{ item.author }}</td><td>{{ item.category or "—" }}</td><td>{{ item.total_quantity }}</td><td><span class="quantity-pill">{{ item.available_quantity }}</span></td>
+{% elif report_type == 'returned' %}<td><strong>{{ item.title }}</strong><small class="table-sub">{{ item.full_name }}</small></td><td>{{ item.issue_date.strftime('%b %d, %Y') }}</td><td>{{ item.due_date.strftime('%b %d, %Y') }}</td><td>{{ item.return_date.strftime('%b %d, %Y') }}</td><td>{{ item.overdue_days }}</td><td>{{ "%.2f"|format(item.fine_amount) }}</td>
+{% elif report_type == 'overdue' %}<td><strong>{{ item.title }}</strong><small class="table-sub">{{ item.full_name }} · Loan #{{ item.issue_id }}</small></td><td>{{ item.issue_date.strftime('%b %d, %Y') }}</td><td>{{ item.due_date.strftime('%b %d, %Y') }}</td><td><span class="status-pill status-red">{{ item.overdue_days }} days</span></td><td>{{ "%.2f"|format(fine_per_day * item.overdue_days) }}</td>
+{% else %}<td><strong>{{ item.title }}</strong><small class="table-sub">{{ item.full_name }} · Loan #{{ item.issue_id }}</small></td><td>{{ item.issue_date.strftime('%b %d, %Y') }}</td><td>{{ item.due_date.strftime('%b %d, %Y') }}</td><td>{% if item.report_status == 'Overdue' %}<span class="status-pill status-red">Overdue</span>{% elif item.status == 'returned' %}<span class="status-pill status-green">Returned</span>{% else %}<span class="status-pill status-amber">On loan</span>{% endif %}</td>{% endif %}
+</tr>{% else %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-file-earmark-bar-graph"></i><strong>No {{ report_type }} records yet</strong><span>Records will appear here as your library is used.</span></div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

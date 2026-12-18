@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block title %}Admin sign in{% endblock %}
+{% block auth_content %}
+<div class="login-layout">
+  <section class="login-art">
+    <a class="brand brand-on-dark" href="{{ url_for('login') }}"><span class="brand-mark"><i class="bi bi-book-half"></i></span><span>Library<span class="brand-light">Desk</span><small>MANAGEMENT PORTAL</small></span></a>
+    <div class="login-message"><span class="eyebrow">YOUR LIBRARY, IN GOOD HANDS</span><h1>Make room for<br><em>good stories.</em></h1><p>A calmer, clearer way to manage your collection and the people who love it.</p></div>
+    <div class="art-footer"><i class="bi bi-book"></i> Thoughtfully organized, one book at a time.</div>
+  </section>
+  <section class="login-panel">
+    <div class="login-card"><div class="login-icon"><i class="bi bi-person-lock"></i></div><span class="eyebrow text-primary">ADMINISTRATOR ACCESS</span><h2>Welcome back</h2><p class="muted-copy">Sign in to manage your library workspace.</p>
+      <form method="post" class="mt-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+        <div class="mb-3"><label class="form-label" for="username">Username</label><div class="input-icon"><i class="bi bi-person"></i><input id="username" name="username" class="form-control" autocomplete="username" required autofocus placeholder="Your admin username"></div></div>
+        <div class="mb-4"><label class="form-label" for="password">Password</label><div class="input-icon"><i class="bi bi-lock"></i><input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required placeholder="Your password"><button class="password-toggle" type="button" aria-label="Show password" data-password-toggle><i class="bi bi-eye"></i></button></div></div>
+        <button class="btn btn-primary w-100 btn-lg" type="submit">Sign in <i class="bi bi-arrow-right ms-2"></i></button>
+      </form><div class="login-secure"><i class="bi bi-shield-check"></i> Secure administrator sign-in</div>
+    </div>
+    <div class="login-copyright">Library Desk · Library management made simple</div>
+  </section>
+</div>
+{% endblock %}

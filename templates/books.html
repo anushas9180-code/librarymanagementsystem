@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block title %}Books{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">COLLECTION</span><h1>Books</h1><p>Keep your shelves and catalogue up to date.</p></div>{% if not book %}<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#bookModal"><i class="bi bi-plus-lg me-2"></i>Add a book</button>{% endif %}</div>
+<div class="panel-card">
+  <div class="panel-heading"><div><h2>Book catalogue</h2><p>{{ books|length }} result{% if books|length != 1 %}s{% endif %}{% if search %} for “{{ search }}”{% endif %}</p></div><form class="search-form" method="get" action="{{ url_for('books') }}"><i class="bi bi-search"></i><input name="q" value="{{ search }}" placeholder="Title, author, ISBN or ID…" aria-label="Search books">{% if search %}<a href="{{ url_for('books') }}" class="search-clear" aria-label="Clear search"><i class="bi bi-x-lg"></i></a>{% endif %}</form></div>
+  {% if book %}
+  <div class="edit-card"><h2>Edit book <span class="text-muted">#{{ book.book_id }}</span></h2>{% set action_url = url_for('edit_book', book_id=book.book_id) %}{% include "partials/book_form.html" %}</div>
+  {% else %}
+  <div class="table-responsive"><table class="table align-middle data-table"><thead><tr><th>BOOK</th><th>AUTHOR</th><th>CATEGORY</th><th>ISBN</th><th>AVAILABLE</th><th class="text-end">ACTIONS</th></tr></thead><tbody>
+  {% for item in books %}<tr><td><strong>{{ item.title }}</strong><small class="table-sub">ID #{{ item.book_id }}{% if item.publication_year %} · {{ item.publication_year }}{% endif %}</small></td><td>{{ item.author }}</td><td>{{ item.category or "—" }}</td><td>{{ item.isbn or "—" }}</td><td><span class="quantity-pill {% if item.available_quantity == 0 %}quantity-empty{% endif %}">{{ item.available_quantity }} <span>/ {{ item.total_quantity }}</span></span></td><td class="text-end"><div class="action-buttons"><a class="icon-button" href="{{ url_for('edit_book', book_id=item.book_id) }}" title="Edit book" aria-label="Edit {{ item.title }}"><i class="bi bi-pencil"></i></a><form method="post" action="{{ url_for('delete_book', book_id=item.book_id) }}" data-confirm="Delete ‘{{ item.title }}’? Books in issue history cannot be deleted."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-button danger-icon" title="Delete book" aria-label="Delete {{ item.title }}"><i class="bi bi-trash3"></i></button></form></div></td></tr>
+  {% else %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-journal-x"></i><strong>No books found</strong><span>Try another search or add your first book.</span></div></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+</div>
+{% if not book %}<div class="modal fade" id="bookModal" tabindex="-1" aria-labelledby="bookModalLabel" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content"><div class="modal-header"><div><span class="eyebrow">COLLECTION</span><h2 class="modal-title" id="bookModalLabel">Add a book</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body">{% set action_url = url_for('books') %}{% include "partials/book_form.html" %}</div></div></div></div>{% endif %}
+{% endblock %}

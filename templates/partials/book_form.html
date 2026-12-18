@@ -1,0 +1,13 @@
+<form method="post" action="{{ action_url }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-8"><label class="form-label">Title <span class="required">*</span></label><input class="form-control" name="title" value="{{ book.title if book else '' }}" maxlength="200" required></div>
+    <div class="col-md-4"><label class="form-label">ISBN</label><input class="form-control" name="isbn" value="{{ book.isbn if book else '' }}" maxlength="20"></div>
+    <div class="col-md-6"><label class="form-label">Author <span class="required">*</span></label><input class="form-control" name="author" value="{{ book.author if book else '' }}" maxlength="160" required></div>
+    <div class="col-md-6"><label class="form-label">Publisher</label><input class="form-control" name="publisher" value="{{ book.publisher if book else '' }}" maxlength="160"></div>
+    <div class="col-md-4"><label class="form-label">Category</label><input class="form-control" name="category" value="{{ book.category if book else '' }}" maxlength="100" placeholder="e.g. Fiction"></div>
+    <div class="col-md-4"><label class="form-label">Publication year</label><input class="form-control" type="number" name="publication_year" value="{{ book.publication_year if book and book.publication_year else '' }}" min="0" max="9999"></div>
+    <div class="col-md-4"><label class="form-label">Total copies <span class="required">*</span></label><input class="form-control" type="number" name="total_quantity" value="{{ book.total_quantity if book else 1 }}" min="1" required></div>
+  </div>
+  <div class="form-actions"><a class="btn btn-light" href="{{ url_for('books') }}">Cancel</a><button class="btn btn-primary" type="submit"><i class="bi bi-check2 me-1"></i>{{ "Save changes" if book else "Add book" }}</button></div>
+</form>

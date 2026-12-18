@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">OVERVIEW</span><h1>Good {{ "morning" if now_hour < 12 else ("afternoon" if now_hour < 18 else "evening") }}, {{ session.get('admin_username') }} <span class="wave">✦</span></h1><p>Here’s what’s happening in your library today.</p></div><a class="btn btn-primary" href="{{ url_for('issues') }}"><i class="bi bi-plus-lg me-2"></i>Issue a book</a></div>
+<section class="stats-grid">
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i class="bi bi-bookshelf"></i></span><span class="stat-note">IN COLLECTION</span></div><div class="stat-value">{{ stats.total_books }}</div><div class="stat-label">Total books</div><a href="{{ url_for('books') }}">Manage collection <i class="bi bi-arrow-up-right"></i></a></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-violet"><i class="bi bi-people"></i></span><span class="stat-note">REGISTERED</span></div><div class="stat-value">{{ stats.total_students }}</div><div class="stat-label">Students & members</div><a href="{{ url_for('students') }}">View members <i class="bi bi-arrow-up-right"></i></a></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-amber"><i class="bi bi-journal-arrow-up"></i></span><span class="stat-note">CURRENTLY OUT</span></div><div class="stat-value">{{ stats.books_issued }}</div><div class="stat-label">Books issued</div><a href="{{ url_for('issues') }}">View issued books <i class="bi bi-arrow-up-right"></i></a></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-green"><i class="bi bi-arrow-return-left"></i></span><span class="stat-note">ALL TIME</span></div><div class="stat-value">{{ stats.books_returned }}</div><div class="stat-label">Books returned</div><a href="{{ url_for('returns') }}">View returns <i class="bi bi-arrow-up-right"></i></a></article>
+</section>
+<section class="dashboard-lower">
+  <div class="panel-card recent-panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>Your latest book checkouts</p></div><a class="text-link" href="{{ url_for('issues') }}">View all <i class="bi bi-arrow-right"></i></a></div>
+    {% if recent %}<div class="table-responsive"><table class="table align-middle data-table"><thead><tr><th>BOOK & MEMBER</th><th>DUE DATE</th><th>STATUS</th></tr></thead><tbody>{% for item in recent %}<tr><td><strong>{{ item.title }}</strong><small class="table-sub">{{ item.full_name }}</small></td><td>{{ item.due_date.strftime('%b %d, %Y') }}</td><td>{% if item.status == 'returned' %}<span class="status-pill status-green">Returned</span>{% elif item.due_date < today %}<span class="status-pill status-red">Overdue</span>{% else %}<span class="status-pill status-amber">On loan</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><i class="bi bi-journal"></i><strong>No checkouts yet</strong><span>Issued books will show up here.</span></div>{% endif %}
+  </div>
+  <div class="dashboard-side">
+    <div class="overdue-card"><div class="overdue-top"><span><i class="bi bi-clock-history"></i></span><span>NEEDS ATTENTION</span></div><div class="overdue-number">{{ stats.overdue_books }}</div><h3>Overdue books</h3><p>Active loans past their return date.</p><a href="{{ url_for('reports', type='overdue') }}">Review overdue loans <i class="bi bi-arrow-right"></i></a></div>
+    <div class="fine-summary"><span class="fine-summary-icon"><i class="bi bi-wallet2"></i></span><span><small>PENDING FINES</small><strong>{{ "%.2f"|format(pending_fines) }}</strong></span><a href="{{ url_for('fines') }}" aria-label="View fines"><i class="bi bi-arrow-up-right"></i></a></div>
+  </div>
+</section>
+{% endblock %}
